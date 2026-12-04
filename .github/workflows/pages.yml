@@ -1,0 +1,21 @@
+name: Import SENSO source
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Commit the extracted project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f senso-source.zip ]; then exit 0; fi
+          unzip -o senso-source.zip
+          git rm -- senso-source.zip
+          git add -- .gitignore ASSETS.md QA.md README.md index.html package.json package-lock.json tsconfig.json vite.config.ts public qa src
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add the SENSO website source and assets'
+          git push origin HEAD:main
